@@ -1,3 +1,1 @@
-$env:LLAMA_CLOUD_API_KEY="llx-mafk1tGLjk8nIzNaJp7LuSnDxXC7yk9e0cqOHdOvOap5BQjn"
-$env:GEMINI_API_KEY="AIzaSyAePuYWLZtGKIxa6-0dz4j5tfCgMw_npsc"
-mvn spring-boot:run
+
