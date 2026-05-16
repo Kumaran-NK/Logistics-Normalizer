@@ -1,42 +1,52 @@
 package com.logistics.meridian_logi.dto;
 
-
+import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.List;
 import java.util.Map;
+import java.util.LinkedHashMap;
 
-/**
- * Response returned to the client after successful normalization.
- */
 public record NormalizedDocumentResponse(
-        String documentType,
-        String carrierName,
-        String bolNumber,
-        Double totalWeightKg,
+        Long documentId,
+        ExtractedField<String> documentType,
+        ExtractedField<String> carrierName,
+        ExtractedField<String> bolNumber,
+        ExtractedField<String> shipperName,
+        ExtractedField<String> consigneeName,
+        ExtractedField<String> portOfLoading,
+        ExtractedField<String> portOfDischarge,
+        ExtractedField<String> vesselName,
+        ExtractedField<String> containerId,
+        ExtractedField<Double> totalWeightKg,
         List<Map<String, Object>> lineItems,
         Double confidence
 ) {
-    public NormalizedDocumentResponse(NormalizedData data) {
-        this(data.documentType(), data.carrierName(), data.bolNumber(),
-             data.totalWeightKg(),
-             data.lineItems() != null ? data.lineItems() : List.of(),
-             data.confidence() != null ? data.confidence() : 0.5);
-    }
+    private static final ObjectMapper MAPPER = new ObjectMapper();
 
-    // Method to return normalized JSON string for storage
     public String normalizedJson() {
-        StringBuilder sb = new StringBuilder("{");
-        sb.append("\"documentType\":").append(jsonValue(documentType)).append(",");
-        sb.append("\"carrierName\":").append(jsonValue(carrierName)).append(",");
-        sb.append("\"bolNumber\":").append(jsonValue(bolNumber)).append(",");
-        sb.append("\"totalWeightKg\":").append(totalWeightKg != null ? totalWeightKg : "null").append(",");
-        sb.append("\"lineItems\":").append(lineItems != null ? lineItems : "[]").append(",");
-        sb.append("\"confidence\":").append(confidence != null ? confidence : "null");
-        sb.append("}");
-        return sb.toString();
+        try {
+            Map<String, Object> data = new LinkedHashMap<>();
+            data.put("documentType", documentType);
+            data.put("carrierName", carrierName);
+            data.put("bolNumber", bolNumber);
+            data.put("shipperName", shipperName);
+            data.put("consigneeName", consigneeName);
+            data.put("portOfLoading", portOfLoading);
+            data.put("portOfDischarge", portOfDischarge);
+            data.put("vesselName", vesselName);
+            data.put("containerId", containerId);
+            data.put("totalWeightKg", totalWeightKg);
+            data.put("lineItems", lineItems != null ? lineItems : List.of());
+            data.put("confidence", confidence);
+            return MAPPER.writeValueAsString(data);
+        } catch (Exception e) {
+            return "{\"error\":\"JSON serialization failed\"}";
+        }
     }
 
-    private static String jsonValue(String val) {
-        if (val == null) return "null";
-        return "\"" + val.replace("\"", "\\\"") + "\"";
+    public NormalizedDocumentResponse withDocumentId(Long id) {
+        return new NormalizedDocumentResponse(
+                id, documentType, carrierName, bolNumber, shipperName, consigneeName,
+                portOfLoading, portOfDischarge, vesselName, containerId,
+                totalWeightKg, lineItems, confidence);
     }
 }

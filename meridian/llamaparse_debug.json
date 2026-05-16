@@ -1,0 +1,29 @@
+{
+  "job" : {
+    "id" : "pjb-zhcgybw91kpja9z6l7q09z50pfjx",
+    "created_at" : "2026-05-16T09:18:32.213822Z",
+    "updated_at" : "2026-05-16T09:18:44.794388Z",
+    "project_id" : "e172249c-0ed5-4599-86a2-2e62618de483",
+    "status" : "COMPLETED",
+    "error_message" : null,
+    "name" : "Test 2.pdf",
+    "tier" : "agentic"
+  },
+  "result_content_metadata" : null,
+  "text" : null,
+  "markdown" : {
+    "pages" : [ {
+      "page_number" : 1,
+      "markdown" : "# TAX INVOICE\n\n**Bill From**  **Invoice Date:**\nHiveloop Technology Private Limited  2023-06-17\nKhatha No.458/660/ 641/31A, Haralur Road  **Invoice No:**\nMarathahalli, Mahadevapura Zone, Ward 150  LMHT24/000269051\nBengaluru urban - 560103  **Place of Supply:**\nKarnataka  GUJARAT (24)\nGSTIN: 29AADCH8879C1Z5\n\n**Bill To**  **Supply Type**\nGARDEN SILK MILLS PRIVATE LIMITED  INTER STATE\nGarden Silk Mills Pvt Ltd, Vareli Vilage, Taluka Palsana,\nSurat Kadodara Road, Kadodara, Surat\nGarden Silk Mills Pvt Ltd\nBardoli - 394327\nGujarat\nGSTIN: 24AAACG8932C1ZX\n\n\n<table>\n  <thead>\n    <tr>\n        <th>Sl. No.</th>\n        <th>Description</th>\n        <th>SAC</th>\n        <th>Service Charges</th>\n        <th>Discount</th>\n        <th>Taxable Value</th>\n        <th>Taxes Rate</th>\n        <th>Taxes Amount</th>\n        <th>Total Value</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n        <td>1</td>\n        <td>Logistics Charges for shipments:<br/>[SGHA1J3Q5N9NBJ (ODAOA2WP5MNGB7)]</td>\n        <td>996519</td>\n        <td>₹149.00</td>\n        <td>₹0.00</td>\n        <td>₹149.00</td>\n        <td>IGST@ 18.0%</td>\n        <td>₹26.82</td>\n        <td>₹175.82</td>\n    </tr>\n    <tr>\n        <td colspan=\"8\">Page Total</td>\n        <td>175.82</td>\n    </tr>\n  </tbody>\n</table>\n\n\n**Total Amount:** Rs 175.82/-\n**Round Off:** Rs 0.18/-\n**Grand Total:** Rs 176.00/-\n**Grand Total in words:** Rupees one hundred seventy-six only\n\nIs tax payable on reverse charge basis - NO\nFor Hiveloop Technology Private Limited\n\n![signature](page_1_image_2_v2.jpg)\n\nAuthorized Signatory\n\nIRN: 8a8c79f32f861c5a6c88d76a96aee806d1f2151b384fcec9625586852b66e3d1\n\n![QR Code](page_1_image_1_v2.jpg)",
+      "success" : true
+    } ]
+  },
+  "items" : null,
+  "metadata" : null,
+  "markdown_full" : null,
+  "text_full" : null,
+  "images_content_metadata" : null,
+  "job_metadata" : null,
+  "raw_parameters" : null,
+  "debug" : null
+}

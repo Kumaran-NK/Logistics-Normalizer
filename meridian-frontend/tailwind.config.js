@@ -27,6 +27,16 @@ export default {
       fontFamily: {
         sans: ['Inter', 'system-ui', 'sans-serif'],
       },
+      keyframes: {
+        scan: {
+          '0%': { top: '0%', opacity: 0 },
+          '50%': { opacity: 1 },
+          '100%': { top: '100%', opacity: 0 },
+        }
+      },
+      animation: {
+        scan: 'scan 2.5s ease-in-out infinite',
+      }
     },
   },
   plugins: [],

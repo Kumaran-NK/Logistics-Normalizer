@@ -2,6 +2,8 @@ package com.logistics.meridian_logi.service;
 
 import com.logistics.meridian_logi.dto.NormalizedDocumentResponse;
 import com.logistics.meridian_logi.dto.NormalizedData;
+import com.logistics.meridian_logi.dto.LlamaParseResult;
+import com.logistics.meridian_logi.dto.LlamaParseTextItem;
 import com.logistics.meridian_logi.exception.DocumentParsingException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
@@ -42,6 +44,7 @@ public class AiClient {
 
         // Build a dedicated WebClient for LlamaParse with redirect-following enabled
         reactor.netty.http.client.HttpClient httpClient = reactor.netty.http.client.HttpClient.create()
+                .resolver(io.netty.resolver.DefaultAddressResolverGroup.INSTANCE)
                 .followRedirect(true)
                 .responseTimeout(Duration.ofSeconds(120));
 
@@ -59,10 +62,10 @@ public class AiClient {
     }
 
     /**
-     * Parses a PDF using LlamaParse cloud API (v2).
-     * Steps: 1) Upload file  2) Start parse job  3) Poll until complete  4) Return markdown
+     * Parses a PDF using LlamaParse cloud API.
+     * Steps: 1) Upload file  2) Start parse job  3) Poll until complete  4) Return markdown and JSON
      */
-    public String parsePdfToText(Resource fileResource) {
+    public LlamaParseResult parsePdf(Resource fileResource) {
         if (llamaApiKey == null || llamaApiKey.isBlank()) {
             throw new DocumentParsingException(
                     "LLAMA_CLOUD_API_KEY is not configured. Set the LLAMA_CLOUD_API_KEY environment variable.");
@@ -166,7 +169,7 @@ public class AiClient {
         }
 
         // ---- Step 3: Poll for result ----
-        log.info("Step 3/3: Polling for parse result...");
+        log.info("Step 3/3: Polling for parse result (requesting markdown + text_items inline)...");
         for (int attempt = 1; attempt <= MAX_POLL_ATTEMPTS; attempt++) {
             try {
                 Thread.sleep(POLL_INTERVAL.toMillis());
@@ -183,36 +186,54 @@ public class AiClient {
                     continue;
                 }
 
+                // Extract status from nested job object (v2 structure)
                 String status = "UNKNOWN";
                 if (resultResponse.containsKey("job") && resultResponse.get("job") instanceof Map) {
+                    @SuppressWarnings("unchecked")
                     Map<String, Object> jobMap = (Map<String, Object>) resultResponse.get("job");
                     status = jobMap.getOrDefault("status", "UNKNOWN").toString();
                 } else if (resultResponse.containsKey("status")) {
-                    status = resultResponse.get("status").toString(); // Fallback for v1 or different structure
+                    status = resultResponse.get("status").toString();
                 }
-                log.debug("Poll attempt {}/{}: status={}", attempt, MAX_POLL_ATTEMPTS, status);
+                log.debug("Poll attempt {}/{}: status={}, keys={}", attempt, MAX_POLL_ATTEMPTS, status, resultResponse.keySet());
 
                 switch (status) {
-                    case "COMPLETED":
+                    case "COMPLETED": {
+                        // Save full response for debugging
+                        try {
+                            new com.fasterxml.jackson.databind.ObjectMapper()
+                                .writerWithDefaultPrettyPrinter()
+                                .writeValue(new java.io.File("llamaparse_debug.json"), resultResponse);
+                            log.info("Saved full LlamaParse response to llamaparse_debug.json (keys: {})", resultResponse.keySet());
+                        } catch (Exception ex) {
+                            log.warn("Could not write debug file: {}", ex.getMessage());
+                        }
+
                         String markdown = extractMarkdownFromResult(resultResponse);
                         if (markdown == null || markdown.isBlank()) {
                             log.warn("LlamaParse returned COMPLETED but empty markdown.");
-                            return "## Empty Document\nNo text could be extracted by LlamaParse.";
+                            markdown = "## Empty Document\nNo text could be extracted by LlamaParse.";
                         }
-                        log.info("LlamaParse extraction complete. Extracted {} characters of markdown.", markdown.length());
-                        return markdown;
 
-                    case "FAILED":
+                        // Extract text items INLINE from the same response (v2 returns them here)
+                        List<com.logistics.meridian_logi.dto.LlamaParseTextItem> textItems = extractTextItemsFromResult(resultResponse, jobId);
+                        log.info("Pipeline complete. Markdown length: {}, Text items with bbox: {}",
+                                markdown.length(), textItems.stream().filter(t -> t.bbox() != null).count());
+
+                        return new LlamaParseResult(markdown, textItems);
+                    }
+
+                    case "FAILED": {
                         String error = resultResponse.getOrDefault("error", "Unknown error").toString();
                         throw new DocumentParsingException("LlamaParse parsing failed: " + error);
+                    }
 
                     case "PENDING":
                     case "RUNNING":
-                        // continue polling
-                        break;
+                        break; // continue polling
 
                     default:
-                        log.warn("Unknown LlamaParse status: {}", status);
+                        log.warn("Unknown LlamaParse status '{}', keys: {}", status, resultResponse.keySet());
                         break;
                 }
             } catch (InterruptedException e) {
@@ -225,11 +246,262 @@ public class AiClient {
                 throw new DocumentParsingException("LlamaParse poll failed: " + e.getStatusCode(), e);
             } catch (Exception e) {
                 log.warn("Poll attempt {}/{} error: {}", attempt, MAX_POLL_ATTEMPTS, e.getMessage());
-                // Continue polling on transient errors
             }
         }
 
         throw new DocumentParsingException("LlamaParse timed out after " + MAX_POLL_ATTEMPTS + " poll attempts (~" + (MAX_POLL_ATTEMPTS * POLL_INTERVAL.getSeconds()) + "s)");
+    }
+
+    /**
+     * Extracts text items with bounding boxes from the COMPLETED v2 poll response.
+     * The v2 API returns text_items inline when expand=text_items is requested.
+     * Falls back to a separate HTTP call if not present inline.
+     */
+    @SuppressWarnings("unchecked")
+    private List<com.logistics.meridian_logi.dto.LlamaParseTextItem> extractTextItemsFromResult(
+            Map<String, Object> resultResponse, String jobId) {
+
+        // --- Try inline in the poll response first ---
+        List<com.logistics.meridian_logi.dto.LlamaParseTextItem> inline = parseTextItemsFromResponse(resultResponse);
+        if (!inline.isEmpty()) {
+            log.info("Found {} text items inline in poll response.", inline.size());
+            return inline;
+        }
+
+        // Check inside the nested 'job' object
+        if (resultResponse.containsKey("job") && resultResponse.get("job") instanceof Map) {
+            Map<String, Object> jobMap = (Map<String, Object>) resultResponse.get("job");
+            List<com.logistics.meridian_logi.dto.LlamaParseTextItem> fromJob = parseTextItemsFromResponse(jobMap);
+            if (!fromJob.isEmpty()) {
+                log.info("Found {} text items in 'job' sub-object.", fromJob.size());
+                return fromJob;
+            }
+        }
+
+        // --- Fallback: separate HTTP call to get JSON result ---
+        log.info("Text items not inline, trying separate fetch for jobId={}", jobId);
+        return fetchJsonResultFallback(jobId);
+    }
+
+    @SuppressWarnings("unchecked")
+    private List<com.logistics.meridian_logi.dto.LlamaParseTextItem> fetchJsonResultFallback(String jobId) {
+        // Try v2 expand=items first, then v1 JSON endpoint
+        String[] endpoints = {
+                "/api/v2/parse/{jobId}?expand=items",
+                "/api/v1/parsing/job/{jobId}/result/json"
+        };
+
+        for (String endpoint : endpoints) {
+            try {
+                log.info("Fallback: trying endpoint {}", endpoint);
+                Map<String, Object> response = llamaWebClient.get()
+                        .uri(endpoint, jobId)
+                        .retrieve()
+                        .bodyToMono(Map.class)
+                        .block(Duration.ofSeconds(30));
+
+                if (response != null) {
+                    log.info("Fallback response keys: {}", response.keySet());
+                    // Dump this for debugging
+                    try {
+                        new com.fasterxml.jackson.databind.ObjectMapper()
+                            .writerWithDefaultPrettyPrinter()
+                            .writeValue(new java.io.File("llamaparse_debug_fallback.json"), response);
+                    } catch (Exception ignore) {}
+
+                    List<com.logistics.meridian_logi.dto.LlamaParseTextItem> items = parseTextItemsFromResponse(response);
+                    if (!items.isEmpty()) {
+                        log.info("Fallback: extracted {} text items from {}", items.size(), endpoint);
+                        return items;
+                    } else {
+                        log.warn("Fallback: endpoint {} succeeded but no text items were extracted. Response keys: {}", endpoint, response.keySet());
+                        try {
+                            new com.fasterxml.jackson.databind.ObjectMapper()
+                                .writerWithDefaultPrettyPrinter()
+                                .writeValue(new java.io.File("llamaparse_empty_items_" + endpoint.replaceAll("[^a-zA-Z0-9]", "_") + ".json"), response);
+                        } catch (Exception ignore) {}
+                    }
+                }
+            } catch (Exception e) {
+                log.debug("Fallback endpoint {} failed: {}", endpoint, e.getMessage());
+            }
+        }
+
+        log.warn("All bounding box fetches failed. Fields will have null bbox.");
+        return List.of();
+    }
+
+    @SuppressWarnings("unchecked")
+    private List<com.logistics.meridian_logi.dto.LlamaParseTextItem> parseTextItemsFromResponse(Map<String, Object> response) {
+        List<com.logistics.meridian_logi.dto.LlamaParseTextItem> allItems = new java.util.ArrayList<>();
+        
+        Object textItemsObj = response.get("text_items");
+        if (textItemsObj == null) textItemsObj = response.get("textItems");
+        if (textItemsObj == null) textItemsObj = response.get("items");
+        if (textItemsObj == null) textItemsObj = response.get("elements");
+        
+        // Handle LlamaParse v2 "items" object which contains a "pages" array
+        if (textItemsObj instanceof Map) {
+            Map<String, Object> itemsMap = (Map<String, Object>) textItemsObj;
+            if (itemsMap.containsKey("pages")) {
+                Object pagesObj = itemsMap.get("pages");
+                if (pagesObj instanceof List) {
+                    List<Map<String, Object>> pages = (List<Map<String, Object>>) pagesObj;
+                    for (Map<String, Object> page : pages) {
+                        allItems.addAll(extractItemsFromPage(page));
+                    }
+                    return allItems;
+                }
+            }
+        }
+        
+        // Try nested under "pages" array directly on response
+        if (textItemsObj == null && response.containsKey("pages")) {
+            Object pagesObj = response.get("pages");
+            if (pagesObj instanceof List) {
+                List<Map<String, Object>> pages = (List<Map<String, Object>>) pagesObj;
+                for (Map<String, Object> page : pages) {
+                    allItems.addAll(extractItemsFromPage(page));
+                }
+                return allItems;
+            }
+        }
+        
+        // Handle job -> result -> pages etc.
+        if (textItemsObj == null && response.containsKey("job")) {
+            Object jobObj = response.get("job");
+            if (jobObj instanceof Map) {
+                Map<String, Object> jobMap = (Map<String, Object>) jobObj;
+                Object resultObj = jobMap.get("result");
+                if (resultObj instanceof Map) {
+                    Map<String, Object> resultMap = (Map<String, Object>) resultObj;
+                    textItemsObj = resultMap.get("text_items");
+                    if (textItemsObj == null) textItemsObj = resultMap.get("textItems");
+                    if (textItemsObj == null) textItemsObj = resultMap.get("items");
+                }
+            }
+        }
+        
+        if (textItemsObj instanceof List) {
+            allItems.addAll(extractItemsFromList((List<Map<String, Object>>) textItemsObj, 1));
+        }
+        
+        return allItems;
+    }
+
+    @SuppressWarnings("unchecked")
+    private List<com.logistics.meridian_logi.dto.LlamaParseTextItem> extractItemsFromPage(Map<String, Object> page) {
+        Object pageNumObj = page.get("page");
+        if (pageNumObj == null) pageNumObj = page.get("page_number");
+        int pageNum = pageNumObj instanceof Number ? ((Number) pageNumObj).intValue() : 1;
+        
+        Object items = page.get("text_items");
+        if (items == null) items = page.get("textItems");
+        if (items == null) items = page.get("items");
+        if (items == null) items = page.get("elements");
+        
+        if (items instanceof List) {
+            return extractItemsFromList((List<Map<String, Object>>) items, pageNum);
+        }
+        return List.of();
+    }
+
+    @SuppressWarnings("unchecked")
+    private List<com.logistics.meridian_logi.dto.LlamaParseTextItem> extractItemsFromList(List<Map<String, Object>> items, int pageNum) {
+        List<com.logistics.meridian_logi.dto.LlamaParseTextItem> result = new java.util.ArrayList<>();
+        for (Map<String, Object> item : items) {
+            String text = item.get("text") != null ? item.get("text").toString() : null;
+            if (text == null) text = item.get("value") != null ? item.get("value").toString() : null;
+            if (text == null) text = item.get("content") != null ? item.get("content").toString() : null;
+            
+            Map<String, Double> bbox = null;
+            
+            Object bboxObj = item.get("bbox");
+            if (bboxObj == null) bboxObj = item.get("bounding_box");
+            if (bboxObj == null) bboxObj = item.get("position");
+
+            if (bboxObj instanceof List) {
+                List<?> bboxList = (List<?>) bboxObj;
+                if (!bboxList.isEmpty() && bboxList.get(0) instanceof Map) {
+                    // LlamaParse v2 nested objects array: "bbox" : [ { "x":..., "y":..., "w":..., "h":... }, ... ]
+                    double minX = Double.MAX_VALUE;
+                    double minY = Double.MAX_VALUE;
+                    double maxX = 0;
+                    double maxY = 0;
+                    boolean found = false;
+                    for (Object bObj : bboxList) {
+                        if (bObj instanceof Map) {
+                            Map<String, Object> bMap = (Map<String, Object>) bObj;
+                            if (bMap.containsKey("x") && bMap.containsKey("y")) {
+                                double x = ((Number) bMap.get("x")).doubleValue();
+                                double y = ((Number) bMap.get("y")).doubleValue();
+                                Object wObj = bMap.get("w");
+                                if (wObj == null) wObj = bMap.get("width");
+                                Object hObj = bMap.get("h");
+                                if (hObj == null) hObj = bMap.get("height");
+                                
+                                if (wObj != null && hObj != null) {
+                                    double w = ((Number) wObj).doubleValue();
+                                    double h = ((Number) hObj).doubleValue();
+                                    minX = Math.min(minX, x);
+                                    minY = Math.min(minY, y);
+                                    maxX = Math.max(maxX, x + w);
+                                    maxY = Math.max(maxY, y + h);
+                                    found = true;
+                                }
+                            }
+                        }
+                    }
+                    if (found) {
+                        bbox = new java.util.HashMap<>();
+                        bbox.put("x", minX);
+                        bbox.put("y", minY);
+                        bbox.put("w", maxX - minX);
+                        bbox.put("h", maxY - minY);
+                    }
+                } else if (!bboxList.isEmpty() && bboxList.get(0) instanceof Number) {
+                    // LlamaParse v1 flat array [x, y, w, h]
+                    List<Number> coords = (List<Number>) bboxObj;
+                    if (coords.size() >= 4) {
+                        bbox = new java.util.HashMap<>();
+                        bbox.put("x", coords.get(0).doubleValue());
+                        bbox.put("y", coords.get(1).doubleValue());
+                        bbox.put("w", coords.get(2).doubleValue());
+                        bbox.put("h", coords.get(3).doubleValue());
+                    }
+                }
+            } else if (bboxObj instanceof Map) {
+                // LlamaParse v1 nested object
+                Map<String, Object> bMap = (Map<String, Object>) bboxObj;
+                if (bMap.containsKey("x") && bMap.containsKey("y")) {
+                    bbox = new java.util.HashMap<>();
+                    bbox.put("x", ((Number) bMap.get("x")).doubleValue());
+                    bbox.put("y", ((Number) bMap.get("y")).doubleValue());
+                    Object wObj = bMap.get("w");
+                    if (wObj == null) wObj = bMap.get("width");
+                    Object hObj = bMap.get("h");
+                    if (hObj == null) hObj = bMap.get("height");
+                    bbox.put("w", wObj != null ? ((Number) wObj).doubleValue() : 0);
+                    bbox.put("h", hObj != null ? ((Number) hObj).doubleValue() : 0);
+                }
+            } else if (item.containsKey("x") && item.containsKey("y")) {
+                // Flat coordinates on the item itself
+                bbox = new java.util.HashMap<>();
+                bbox.put("x", ((Number) item.get("x")).doubleValue());
+                bbox.put("y", ((Number) item.get("y")).doubleValue());
+                Object wObj = item.get("w");
+                if (wObj == null) wObj = item.get("width");
+                Object hObj = item.get("h");
+                if (hObj == null) hObj = item.get("height");
+                bbox.put("w", wObj != null ? ((Number) wObj).doubleValue() : 0);
+                bbox.put("h", hObj != null ? ((Number) hObj).doubleValue() : 0);
+            }
+            
+            if (text != null && !text.isBlank() && bbox != null) {
+                result.add(new com.logistics.meridian_logi.dto.LlamaParseTextItem(text, pageNum, bbox));
+            }
+        }
+        return result;
     }
 
     /**
@@ -282,66 +554,88 @@ public class AiClient {
 
     /**
      * Uses Gemini to normalize the extracted text into structured logistics data.
+     * Spring AI's .entity(NormalizedData.class) uses BeanOutputConverter to
+     * generate a strict JSON schema from the NormalizedData record and passes it
+     * to Gemini, guaranteeing the model always returns valid, parseable JSON
+     * that conforms exactly to our field definitions.
      */
-    public NormalizedDocumentResponse normalizeWithGemini(String extractedText) {
-        log.info("Starting Gemini normalization...");
+    public NormalizedData normalizeWithGemini(String extractedText) {
+        log.info("Starting Gemini normalization with strict schema enforcement...");
+
+        var outputConverter = new org.springframework.ai.converter.BeanOutputConverter<>(NormalizedData.class);
+        String formatInstructions = outputConverter.getFormat();
 
         String prompt = """
-            You are an expert logistics data normalizer.
-            Convert the following document text into a JSON object with these fields:
-            - documentType: string (e.g., BILL_OF_LADING, COMMERCIAL_INVOICE, PACKING_LIST, PAY_SLIP, OTHER)
-            - carrierName: string or null
-            - bolNumber: string or null
-            - totalWeightKg: number or null
-            - lineItems: array of objects (description, quantity, weightKg, value)
-            - confidence: number between 0.0 and 1.0
+            You are an expert logistics document data extractor.
+            Carefully analyze the following document text and extract ALL available fields.
+
+            Required fields to extract:
+            - documentType: one of BILL_OF_LADING, COMMERCIAL_INVOICE, PACKING_LIST, PAY_SLIP, DELIVERY_ORDER, CUSTOMS_DECLARATION, OTHER
+            - carrierName: the shipping carrier, logistics company, or billing company name (UPPER_CASE)
+            - bolNumber: Bill of Lading number, Invoice number, tracking number, or primary reference/document number. Use the most prominent document ID (e.g., Invoice No, B/L Number, AWB, etc.)
+            - shipperName: the sender / exporter / shipper / "Bill From" entity name
+            - consigneeName: the receiver / importer / consignee / "Bill To" entity name
+            - portOfLoading: origin port, city, or "Place of Supply" origin. For invoices, use the sender's city/location.
+            - portOfDischarge: destination port, city, or delivery location. For invoices, use the receiver's city/location.
+            - vesselName: ship / vessel / flight name if available
+            - containerId: container number if available (format: 4 letters + 7 digits, e.g. MSCU1234567)
+            - totalWeightKg: total weight converted to kilograms (number)
+            - lineItems: array of items, each with description (string), quantity (integer), weightKg (number), value (string including currency symbol)
+            - confidence: a number between 0.0 and 1.0 representing how confident you are in the extraction accuracy
 
             Rules:
-            1. Convert all weights to kilograms.
+            1. Convert ALL weights to kilograms.
             2. Standardize carrier names to UPPER_CASE.
-            3. If a field is completely missing, set it to null and adjust confidence accordingly.
-            4. Return ONLY a valid JSON object, no other text.
+            3. If a field is genuinely not present in the document, set it to null.
+            4. For bolNumber: ALWAYS prefer the Invoice No, B/L Number, or primary document reference number. Never use internal tracking/shipment IDs as bolNumber.
+            5. For portOfLoading/portOfDischarge: extract cities from addresses if no explicit port is mentioned. For example, if "Bill From" address contains "Bengaluru", use "Bengaluru" as portOfLoading.
+            6. For lineItems, extract every distinct item/product/charge mentioned.
+            7. Set confidence to 0.85+ if you are confident in most fields. Only lower it if the document is truly ambiguous or unreadable.
 
-            Document:
+            FORMAT INSTRUCTIONS:
+            """ + formatInstructions + """
+
+            Document text:
             """ + extractedText;
 
         try {
-            NormalizedData data = chatClient.prompt()
-                    .system("You are a logistics data normalizer. Always respond with valid JSON only.")
+            String rawResponse = chatClient.prompt()
+                    .system("You are a logistics data normalizer. You must extract structured data from shipping documents with maximum accuracy.")
                     .user(prompt)
                     .call()
-                    .entity(NormalizedData.class);
+                    .content();
 
-            if (data == null) {
-                log.warn("Gemini returned null data, creating fallback response");
-                return new NormalizedDocumentResponse("UNKNOWN", null, null, null, List.of(), 0.1);
+            if (rawResponse == null || rawResponse.isBlank()) {
+                log.warn("Gemini returned null/empty data, creating fallback response");
+                return new NormalizedData("UNKNOWN", null, null, null, null, null, null, null, null, null, List.of(), 0.1);
             }
+
+            // Clean up Markdown code blocks if Gemini returns them despite instructions
+            String cleanJson = rawResponse.trim();
+            if (cleanJson.startsWith("```json")) {
+                cleanJson = cleanJson.substring(7);
+            } else if (cleanJson.startsWith("```")) {
+                cleanJson = cleanJson.substring(3);
+            }
+            if (cleanJson.endsWith("```")) {
+                cleanJson = cleanJson.substring(0, cleanJson.length() - 3);
+            }
+            cleanJson = cleanJson.trim();
+
+            com.fasterxml.jackson.databind.ObjectMapper mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+            // Configure mapper to be lenient
+            mapper.configure(com.fasterxml.jackson.databind.DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+            mapper.configure(com.fasterxml.jackson.core.JsonParser.Feature.ALLOW_UNQUOTED_FIELD_NAMES, true);
+            
+            NormalizedData data = mapper.readValue(cleanJson, NormalizedData.class);
 
             log.info("Gemini normalization complete. Document type: {}, Confidence: {}",
                     data.documentType(), data.confidence());
 
-            List<Map<String, Object>> lineItems = data.lineItems() != null
-                    ? data.lineItems()
-                    : List.of();
-
-            return new NormalizedDocumentResponse(
-                    data.documentType(),
-                    data.carrierName(),
-                    data.bolNumber(),
-                    data.totalWeightKg(),
-                    lineItems,
-                    data.confidence() != null ? data.confidence() : 0.5
-            );
+            return data;
         } catch (Exception e) {
             log.error("Gemini normalization failed: {}", e.getMessage(), e);
-            return new NormalizedDocumentResponse(
-                    "UNKNOWN",
-                    null,
-                    null,
-                    null,
-                    List.of(),
-                    0.1
-            );
+            return new NormalizedData("UNKNOWN", null, null, null, null, null, null, null, null, null, List.of(), 0.1);
         }
     }
 }

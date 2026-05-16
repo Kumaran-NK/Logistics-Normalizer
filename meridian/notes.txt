@@ -1,1 +1,7 @@
+# Environment Variables
+# Set these in your terminal or .env file before running
+# $env:LLAMA_CLOUD_API_KEY="YOUR_KEY_HERE"
+# $env:GEMINI_API_KEY="YOUR_KEY_HERE"
+# $env:GROQ_API_KEY="YOUR_KEY_HERE"
 
+mvn spring-boot:run

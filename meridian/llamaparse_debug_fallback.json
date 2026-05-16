@@ -1,0 +1,423 @@
+{
+  "job" : {
+    "id" : "pjb-zhcgybw91kpja9z6l7q09z50pfjx",
+    "created_at" : "2026-05-16T09:18:32.213822Z",
+    "updated_at" : "2026-05-16T09:18:44.794388Z",
+    "project_id" : "e172249c-0ed5-4599-86a2-2e62618de483",
+    "status" : "COMPLETED",
+    "error_message" : null,
+    "name" : "Test 2.pdf",
+    "tier" : "agentic"
+  },
+  "result_content_metadata" : null,
+  "text" : null,
+  "markdown" : null,
+  "items" : {
+    "pages" : [ {
+      "page_number" : 1,
+      "items" : [ {
+        "type" : "heading",
+        "md" : "# TAX INVOICE",
+        "bbox" : [ {
+          "x" : 251.57894736842104,
+          "y" : 135.7725,
+          "w" : 97.36842105263162,
+          "h" : 9.472499999999997,
+          "confidence" : 0.93,
+          "start_index" : 0,
+          "end_index" : 12,
+          "label" : "paragraph_title"
+        } ],
+        "level" : 1,
+        "value" : "TAX INVOICE"
+      }, {
+        "type" : "text",
+        "md" : "**Bill From**  **Invoice Date:**\nHiveloop Technology Private Limited  2023-06-17\nKhatha No.458/660/ 641/31A, Haralur Road  **Invoice No:**\nMarathahalli, Mahadevapura Zone, Ward 150  LMHT24/000269051\nBengaluru urban - 560103  **Place of Supply:**\nKarnataka  GUJARAT (24)\nGSTIN: 29AADCH8879C1Z5",
+        "bbox" : [ {
+          "x" : 21.44016286338248,
+          "y" : 146.4190474049638,
+          "w" : 44.1680283895353,
+          "h" : 9.144872272770574,
+          "confidence" : 0.8479872345924377,
+          "start_index" : 0,
+          "end_index" : 12,
+          "label" : "paragraph_title"
+        }, {
+          "x" : 513.4055017983042,
+          "y" : 146.39815233184072,
+          "w" : 63.302542337557114,
+          "h" : 9.398207799399742,
+          "confidence" : 0.7556442022323608,
+          "start_index" : 15,
+          "end_index" : 28,
+          "label" : "text"
+        }, {
+          "x" : 21.40820706995522,
+          "y" : 160.59381627524772,
+          "w" : 158.81679903356041,
+          "h" : 11.19315349299733,
+          "confidence" : 0.5681735277175903,
+          "start_index" : 33,
+          "end_index" : 67,
+          "label" : "text"
+        }, {
+          "x" : 524.4100398366045,
+          "y" : 160.66342055902248,
+          "w" : 53.23623046874995,
+          "h" : 9.550051180211492,
+          "confidence" : 0.7189195156097412,
+          "start_index" : 70,
+          "end_index" : 79,
+          "label" : "text"
+        }, {
+          "x" : 21.520372325618094,
+          "y" : 174.3251382967321,
+          "w" : 191.37030596849397,
+          "h" : 9.891404225419206,
+          "confidence" : 0.5524842739105225,
+          "start_index" : 81,
+          "end_index" : 120,
+          "label" : "text"
+        }, {
+          "x" : 521.8769957007431,
+          "y" : 181.75997382931595,
+          "w" : 55.158139707984,
+          "h" : 9.446616181164227,
+          "confidence" : 0.7417101263999939,
+          "start_index" : 123,
+          "end_index" : 134,
+          "label" : "text"
+        }, {
+          "x" : 20.526315789473685,
+          "y" : 187.60812500000003,
+          "w" : 197.89473684210526,
+          "h" : 9.998750000000001,
+          "confidence" : 0.558959424495697,
+          "start_index" : 139,
+          "end_index" : 179,
+          "label" : "text"
+        }, {
+          "x" : 483.90595762671495,
+          "y" : 195.36028487042682,
+          "w" : 91.98538580173393,
+          "h" : 9.595814774676073,
+          "confidence" : 0.703161358833313,
+          "start_index" : 182,
+          "end_index" : 197,
+          "label" : "text"
+        }, {
+          "x" : 21.284799380418733,
+          "y" : 202.65667644221608,
+          "w" : 114.19063426692311,
+          "h" : 10.906438494426464,
+          "confidence" : 0.5339490175247192,
+          "start_index" : 199,
+          "end_index" : 222,
+          "label" : "text"
+        }, {
+          "x" : 497.95058087604804,
+          "y" : 216.1823067120808,
+          "w" : 78.64444103706168,
+          "h" : 11.885323158822427,
+          "confidence" : 0.6844563484191895,
+          "start_index" : 225,
+          "end_index" : 241,
+          "label" : "text"
+        }, {
+          "x" : 21.446624439518626,
+          "y" : 216.6425498404154,
+          "w" : 45.81349820392889,
+          "h" : 9.091399938071646,
+          "confidence" : 0.6331176161766052,
+          "start_index" : 246,
+          "end_index" : 254,
+          "label" : "text"
+        }, {
+          "x" : 508.9678029130145,
+          "y" : 230.09837527391386,
+          "w" : 67.5033551471989,
+          "h" : 10.959647603849088,
+          "confidence" : 0.6584286093711853,
+          "start_index" : 257,
+          "end_index" : 267,
+          "label" : "text"
+        }, {
+          "x" : 20.53,
+          "y" : 229.71,
+          "w" : 130.26,
+          "h" : 10.0,
+          "confidence" : 0.66,
+          "start_index" : 270,
+          "end_index" : 291,
+          "label" : "text"
+        } ],
+        "value" : "Bill From  Invoice Date:\nHiveloop Technology Private Limited  2023-06-17\nKhatha No.458/660/ 641/31A, Haralur Road  Invoice No:\nMarathahalli, Mahadevapura Zone, Ward 150  LMHT24/000269051\nBengaluru urban - 560103  Place of Supply:\nKarnataka  GUJARAT (24)\nGSTIN: 29AADCH8879C1Z5"
+      }, {
+        "type" : "text",
+        "md" : "**Bill To**  **Supply Type**\nGARDEN SILK MILLS PRIVATE LIMITED  INTER STATE\nGarden Silk Mills Pvt Ltd, Vareli Vilage, Taluka Palsana,\nSurat Kadodara Road, Kadodara, Surat\nGarden Silk Mills Pvt Ltd\nBardoli - 394327\nGujarat\nGSTIN: 24AAACG8932C1ZX",
+        "bbox" : [ {
+          "x" : 19.21,
+          "y" : 248.39,
+          "w" : 558.68,
+          "h" : 16.05,
+          "confidence" : 0.7,
+          "start_index" : 0,
+          "end_index" : 27,
+          "label" : "text"
+        }, {
+          "x" : 515.5100181021342,
+          "y" : 251.7884639386433,
+          "w" : 61.042664765148665,
+          "h" : 11.59477259193981,
+          "confidence" : 0.7018357515335083,
+          "start_index" : 13,
+          "end_index" : 27,
+          "label" : "text"
+        }, {
+          "x" : 21.244165411228085,
+          "y" : 265.2059336890244,
+          "w" : 185.0658913961271,
+          "h" : 9.773930544969529,
+          "confidence" : 0.661695122718811,
+          "start_index" : 29,
+          "end_index" : 61,
+          "label" : "text"
+        }, {
+          "x" : 511.6279704768483,
+          "y" : 265.00299953553736,
+          "w" : 65.21807414729425,
+          "h" : 9.651743878620442,
+          "confidence" : 0.7462911009788513,
+          "start_index" : 64,
+          "end_index" : 74,
+          "label" : "text"
+        }, {
+          "x" : 21.05263157894737,
+          "y" : 279.175625,
+          "w" : 243.1578947368421,
+          "h" : 9.99875000000003,
+          "confidence" : 0.6506995558738708,
+          "start_index" : 76,
+          "end_index" : 131,
+          "label" : "text"
+        }, {
+          "x" : 20.526315789473685,
+          "y" : 292.85812500000003,
+          "w" : 173.68421052631578,
+          "h" : 9.99875000000003,
+          "confidence" : 0.6523088216781616,
+          "start_index" : 134,
+          "end_index" : 169,
+          "label" : "text"
+        }, {
+          "x" : 20.53,
+          "y" : 279.18,
+          "w" : 243.68,
+          "h" : 37.63,
+          "confidence" : 0.7,
+          "start_index" : 171,
+          "end_index" : 195,
+          "label" : "text"
+        }, {
+          "x" : 21.61553331700767,
+          "y" : 321.0525854492187,
+          "w" : 34.93423679630931,
+          "h" : 9.077862638147852,
+          "confidence" : 0.7072666883468628,
+          "start_index" : 197,
+          "end_index" : 212,
+          "label" : "text"
+        }, {
+          "x" : 19.74,
+          "y" : 334.17,
+          "w" : 36.84,
+          "h" : 12.89,
+          "confidence" : 0.7,
+          "start_index" : 214,
+          "end_index" : 220,
+          "label" : "text"
+        }, {
+          "x" : 55.99420742872285,
+          "y" : 348.89502596227135,
+          "w" : 95.33861608737854,
+          "h" : 9.147755216272852,
+          "confidence" : 0.8090018630027771,
+          "start_index" : 222,
+          "end_index" : 243,
+          "label" : "text"
+        } ],
+        "value" : "Bill To  Supply Type\nGARDEN SILK MILLS PRIVATE LIMITED  INTER STATE\nGarden Silk Mills Pvt Ltd, Vareli Vilage, Taluka Palsana,\nSurat Kadodara Road, Kadodara, Surat\nGarden Silk Mills Pvt Ltd\nBardoli - 394327\nGujarat\nGSTIN: 24AAACG8932C1ZX"
+      }, {
+        "type" : "table",
+        "md" : "| Sl. No.    | Description                                                             | SAC    | Service Charges | Discount | Taxable Value | Taxes Rate  | Taxes Amount | Total Value |\n| ---------- | ----------------------------------------------------------------------- | ------ | --------------- | -------- | ------------- | ----------- | ------------ | ----------- |\n| 1          | Logistics Charges for shipments:<br/>\\[SGHA1J3Q5N9NBJ (ODAOA2WP5MNGB7)] | 996519 | ₹149.00         | ₹0.00    | ₹149.00       | IGST@ 18.0% | ₹26.82       | ₹175.82     |\n| Page Total |                                                                         |        |                 |          |               |             |              | 175.82      |",
+        "bbox" : [ {
+          "x" : 20.260575345667398,
+          "y" : 367.68457263481326,
+          "w" : 556.1288807566574,
+          "h" : 84.1635244974276,
+          "confidence" : 0.99,
+          "start_index" : 0,
+          "end_index" : 742,
+          "label" : "table"
+        } ],
+        "rows" : [ [ "Sl. No.", "Description", "SAC", "Service Charges", "Discount", "Taxable Value", "Taxes Rate", "Taxes Amount", "Total Value" ], [ "1", "Logistics Charges for shipments:<br/>[SGHA1J3Q5N9NBJ (ODAOA2WP5MNGB7)]", "996519", "₹149.00", "₹0.00", "₹149.00", "IGST@ 18.0%", "₹26.82", "₹175.82" ], [ "Page Total", "", "", "", "", "", "", "", "175.82" ] ],
+        "html" : "<table>\n  <thead>\n    <tr>\n        <th>Sl. No.</th>\n        <th>Description</th>\n        <th>SAC</th>\n        <th>Service Charges</th>\n        <th>Discount</th>\n        <th>Taxable Value</th>\n        <th>Taxes Rate</th>\n        <th>Taxes Amount</th>\n        <th>Total Value</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n        <td>1</td>\n        <td>Logistics Charges for shipments:<br />[SGHA1J3Q5N9NBJ (ODAOA2WP5MNGB7)]</td>\n        <td>996519</td>\n        <td>₹149.00</td>\n        <td>₹0.00</td>\n        <td>₹149.00</td>\n        <td>IGST@ 18.0%</td>\n        <td>₹26.82</td>\n        <td>₹175.82</td>\n    </tr>\n    <tr>\n        <td colspan=\"8\">Page Total</td>\n        <td>175.82</td>\n    </tr>\n  </tbody>\n</table>",
+        "csv" : "\"Sl. No.\",\"Description\",\"SAC\",\"Service Charges\",\"Discount\",\"Taxable Value\",\"Taxes Rate\",\"Taxes Amount\",\"Total Value\"\n\"1\",\"Logistics Charges for shipments:<br/>[SGHA1J3Q5N9NBJ (ODAOA2WP5MNGB7)]\",\"996519\",\"₹149.00\",\"₹0.00\",\"₹149.00\",\"IGST@ 18.0%\",\"₹26.82\",\"₹175.82\"\n\"Page Total\",,,,,,,,\"175.82\"",
+        "parse_concerns" : [ {
+          "type" : "header_value_type_mismatch",
+          "details" : "col 6 'Taxes Rate' expects numeric, got 'IGST@ 18.0%' in row 1"
+        }, {
+          "type" : "header_value_type_mismatch",
+          "details" : "col 7 'Taxes Amount' expects numeric, got '₹26.82' in row 1"
+        }, {
+          "type" : "header_value_type_mismatch",
+          "details" : "col 8 'Total Value' expects numeric, got '₹175.82' in row 1"
+        }, {
+          "type" : "possible_merged_columns",
+          "details" : "col 1 'Description': 1/2 (50%) have interior whitespace"
+        } ]
+      }, {
+        "type" : "text",
+        "md" : "**Total Amount:** Rs 175.82/-\n**Round Off:** Rs 0.18/-\n**Grand Total:** Rs 176.00/-\n**Grand Total in words:** Rupees one hundred seventy-six only",
+        "bbox" : [ {
+          "x" : 341.58,
+          "y" : 461.52,
+          "w" : 68.95,
+          "h" : 10.26,
+          "confidence" : 1.0,
+          "start_index" : 0,
+          "end_index" : 16,
+          "label" : "text"
+        }, {
+          "x" : 341.58,
+          "y" : 461.52,
+          "w" : 235.79,
+          "h" : 10.52,
+          "confidence" : 0.94,
+          "start_index" : 0,
+          "end_index" : 28,
+          "label" : "key-value-region"
+        }, {
+          "x" : 357.63,
+          "y" : 477.84,
+          "w" : 220.0,
+          "h" : 10.0,
+          "confidence" : 0.94,
+          "start_index" : 30,
+          "end_index" : 53,
+          "label" : "key-value-region"
+        }, {
+          "x" : 350.79,
+          "y" : 494.68,
+          "w" : 58.95,
+          "h" : 8.68,
+          "confidence" : 1.0,
+          "start_index" : 55,
+          "end_index" : 70,
+          "label" : "text"
+        }, {
+          "x" : 350.79,
+          "y" : 493.36,
+          "w" : 226.58,
+          "h" : 11.31,
+          "confidence" : 0.94,
+          "start_index" : 55,
+          "end_index" : 82,
+          "label" : "key-value-region"
+        }, {
+          "x" : 305.26,
+          "y" : 510.46,
+          "w" : 270.79,
+          "h" : 11.31,
+          "confidence" : 1.0,
+          "start_index" : 84,
+          "end_index" : 144,
+          "label" : "text"
+        } ],
+        "value" : "Total Amount: Rs 175.82/-\nRound Off: Rs 0.18/-\nGrand Total: Rs 176.00/-\nGrand Total in words: Rupees one hundred seventy-six only"
+      }, {
+        "type" : "text",
+        "md" : "Is tax payable on reverse charge basis - NO\nFor Hiveloop Technology Private Limited",
+        "bbox" : [ {
+          "x" : 21.315789473684212,
+          "y" : 530.98625,
+          "w" : 190.0,
+          "h" : 22.102499999999964,
+          "confidence" : 0.93,
+          "start_index" : 0,
+          "end_index" : 82,
+          "label" : "text"
+        } ],
+        "value" : "Is tax payable on reverse charge basis - NO\nFor Hiveloop Technology Private Limited"
+      }, {
+        "type" : "image",
+        "md" : "![signature](page_1_image_2_v2.jpg)",
+        "bbox" : [ {
+          "x" : 47.516061513016865,
+          "y" : 560.8709426209984,
+          "w" : 69.03900916867141,
+          "h" : 35.56389076791159,
+          "confidence" : 0.95,
+          "start_index" : 0,
+          "end_index" : 34,
+          "label" : "image"
+        } ],
+        "caption" : "signature",
+        "url" : "page_1_image_2_v2.jpg"
+      }, {
+        "type" : "text",
+        "md" : "Authorized Signatory",
+        "bbox" : [ {
+          "x" : 21.32,
+          "y" : 604.14,
+          "w" : 73.68,
+          "h" : 9.74,
+          "confidence" : 1.0,
+          "start_index" : 0,
+          "end_index" : 19,
+          "label" : "key-value-region"
+        } ],
+        "value" : "Authorized Signatory"
+      }, {
+        "type" : "text",
+        "md" : "IRN: 8a8c79f32f861c5a6c88d76a96aee806d1f2151b384fcec9625586852b66e3d1",
+        "bbox" : [ {
+          "x" : 21.236601071241424,
+          "y" : 623.8165795302973,
+          "w" : 375.64993338235996,
+          "h" : 10.37568859565547,
+          "confidence" : 0.89,
+          "start_index" : 0,
+          "end_index" : 68,
+          "label" : "text"
+        } ],
+        "value" : "IRN: 8a8c79f32f861c5a6c88d76a96aee806d1f2151b384fcec9625586852b66e3d1"
+      }, {
+        "type" : "image",
+        "md" : "![QR Code](page_1_image_1_v2.jpg)",
+        "bbox" : [ {
+          "x" : 22.127268888892196,
+          "y" : 636.0416137099847,
+          "w" : 98.0806871181581,
+          "h" : 97.58773782869662,
+          "confidence" : 0.98,
+          "start_index" : 0,
+          "end_index" : 32,
+          "label" : "image"
+        } ],
+        "caption" : "QR Code",
+        "url" : "page_1_image_1_v2.jpg"
+      } ],
+      "page_width" : 595.0,
+      "page_height" : 842.0,
+      "success" : true
+    } ]
+  },
+  "metadata" : null,
+  "markdown_full" : null,
+  "text_full" : null,
+  "images_content_metadata" : null,
+  "job_metadata" : null,
+  "raw_parameters" : null,
+  "debug" : null
+}
